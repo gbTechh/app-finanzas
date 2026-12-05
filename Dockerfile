@@ -10,6 +10,11 @@ RUN pnpm install --frozen-lockfile
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# DATABASE_URL solo hace falta en runtime (para migrate/seed/consultas reales);
+# "generate" y "build" nunca llegan a conectarse, pero Prisma valida el schema
+# y necesita el env var resuelto. Un valor de relleno evita depender de que
+# Coolify (u otra plataforma) exponga variables de runtime durante el build.
+ENV DATABASE_URL="file:./build-placeholder.db"
 RUN pnpm prisma generate
 RUN pnpm build
 
