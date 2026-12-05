@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum TipoTransaccion {
+  INGRESO
+  GASTO_FIJO
+  GASTO_VARIABLE
+  DEUDA
+  TRANSFERENCIA
+}
+
+enum EstadoRegistro {
+  PROGRAMADO
+  EJECUTADO
+  CANCELADO
+}
+
+enum EstadoMeta {
+  ACTIVA
+  INACTIVA
+  COMPLETADA
+}
+
+enum EstadoDeuda {
+  ACTIVA
+  INACTIVA
+  COMPLETADA
+}
+
+enum AccionHistorial {
+  CREADO
+  ACTUALIZADO
+  ELIMINADO
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  nombre    String
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  transacciones Transaction[]
+  plantillas    RecurringTemplate[]
+  lineasPresupuesto BudgetLine[]
+  deudas        Debt[]
+
+  @@map("categories")
+}
+
+model Account {
+  id           String   @id @default(cuid())
+  nombre       String
+  saldoInicial Float    @default(0)
+  activo       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  transacciones          Transaction[] @relation("CuentaOrigen")
+  transaccionesDestino   Transaction[] @relation("CuentaDestino")
+  plantillas             RecurringTemplate[]
+  metas                  Goal[]
+  deudas                 Debt[]
+
+  @@map("accounts")
+}
+
+model Transaction {
+  id            String           @id @default(cuid())
+  concepto      String
+  descripcion   String?
+  categoriaId   String
+  categoria     Category         @relation(fields: [categoriaId], references: [id])
+  tipo          TipoTransaccion
+  monto         Float
+  cuentaId      String
+  cuenta        Account          @relation("CuentaOrigen", fields: [cuentaId], references: [id])
+  cuentaDestinoId String?
+  cuentaDestino Account?         @relation("CuentaDestino", fields: [cuentaDestinoId], references: [id])
+  estado        EstadoRegistro   @default(PROGRAMADO)
+  fecha         DateTime
+
+  deudaId String?
+  deuda   Debt?   @relation(fields: [deudaId], references: [id])
+  metaId  String?
+  meta    Goal?   @relation(fields: [metaId], references: [id])
+
+  templateId String?
+  template   RecurringTemplate? @relation(fields: [templateId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  historial TransactionHistory[]
+
+  @@map("transactions")
+}
+
+model TransactionHistory {
+  id              String          @id @default(cuid())
+  transaccionId   String
+  transaccion     Transaction     @relation(fields: [transaccionId], references: [id], onDelete: Cascade)
+  accion          AccionHistorial
+  datosAnteriores String?
+  datosNuevos     String?
+  fecha           DateTime        @default(now())
+
+  @@map("transaction_history")
+}
+
+model RecurringTemplate {
+  id          String   @id @default(cuid())
+  concepto    String
+  descripcion String?
+  categoriaId String
+  categoria   Category @relation(fields: [categoriaId], references: [id])
+  tipo        TipoTransaccion
+  monto       Float
+  cuentaId    String
+  cuenta      Account  @relation(fields: [cuentaId], references: [id])
+  diaDelMes   Int
+  activo      Boolean  @default(true)
+  fechaInicio DateTime
+  fechaFin    DateTime?
+  createdAt   DateTime @default(now())
+
+  transacciones Transaction[]
+
+  @@map("recurring_templates")
+}
+
+model Budget {
+  id        String   @id @default(cuid())
+  periodo   String   @unique
+  createdAt DateTime @default(now())
+
+  lineas BudgetLine[]
+
+  @@map("budgets")
+}
+
+model BudgetLine {
+  id                 String   @id @default(cuid())
+  presupuestoId       String
+  presupuesto         Budget   @relation(fields: [presupuestoId], references: [id], onDelete: Cascade)
+  categoriaId          String
+  categoria            Category @relation(fields: [categoriaId], references: [id])
+  montoPresupuestado   Float
+
+  @@unique([presupuestoId, categoriaId])
+  @@map("budget_lines")
+}
+
+model Goal {
+  id                 String     @id @default(cuid())
+  nombre             String
+  montoObjetivo      Float
+  montoInicial       Float      @default(0)
+  cuentaId           String
+  cuenta             Account    @relation(fields: [cuentaId], references: [id])
+  aportePlanMensual  Float?
+  fechaInicio        DateTime
+  estado             EstadoMeta @default(ACTIVA)
+  createdAt          DateTime   @default(now())
+
+  aportes Transaction[]
+
+  @@map("goals")
+}
+
+model Debt {
+  id               String      @id @default(cuid())
+  concepto         String
+  categoriaId      String
+  categoria        Category    @relation(fields: [categoriaId], references: [id])
+  cuentaId         String
+  cuenta           Account     @relation(fields: [cuentaId], references: [id])
+  saldoInicial     Float
+  tasaAnual        Float       @default(0)
+  cuota            Float
+  cuotasTotales    Int
+  fechaInicio      DateTime
+  fechaFinEstimada DateTime
+  estado           EstadoDeuda @default(ACTIVA)
+  createdAt        DateTime    @default(now())
+
+  pagos Transaction[]
+
+  @@map("debts")
+}
