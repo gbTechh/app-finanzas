@@ -29,11 +29,18 @@ export default async function CuentasPage() {
 
       <Card>
         <CardTitle>Todas las cuentas</CardTitle>
+        <p className="mb-3 text-xs text-slate-500">
+          <strong>Saldo inicial</strong>: lo que ya tenías en esa cuenta antes de empezar a usar la
+          app (lo pones una sola vez, no cambia solo). <strong>Saldo actual</strong> ={" "}
+          saldo inicial + tus transacciones en estado <em>Ejecutado</em> — si acabas de registrar
+          un movimiento y no se refleja aquí, revisa que su estado sea &quot;Ejecutado&quot; y no
+          &quot;Programado&quot;. <strong>Comprometido</strong> es lo que tienes
+          programado pero aún no ejecutado. <strong>Disponible</strong> = actual + comprometido.
+        </p>
         <Table>
           <thead>
             <tr>
-              <th className={th}>Nombre</th>
-              <th className={th}>Saldo inicial</th>
+              <th className={th}>Nombre / saldo inicial</th>
               <th className={th}>Saldo actual</th>
               <th className={th}>Comprometido</th>
               <th className={th}>Disponible</th>
@@ -44,16 +51,25 @@ export default async function CuentasPage() {
             {cuentas.map((cuenta) => (
               <tr key={cuenta.id}>
                 <td className={td}>
-                  <form action={actualizarCuentaAction} className="flex gap-2">
+                  <form
+                    key={`${cuenta.nombre}-${cuenta.saldoInicial}`}
+                    action={actualizarCuentaAction}
+                    className="flex gap-2"
+                  >
                     <input type="hidden" name="id" value={cuenta.id} />
-                    <Input name="nombre" defaultValue={cuenta.nombre} className="w-40" />
-                    <input type="hidden" name="saldoInicial" value={cuenta.saldoInicial} />
+                    <Input name="nombre" defaultValue={cuenta.nombre} className="w-32" />
+                    <Input
+                      name="saldoInicial"
+                      type="number"
+                      step="0.01"
+                      defaultValue={cuenta.saldoInicial}
+                      className="w-24"
+                    />
                     <Button type="submit" variant="secondary">
                       Guardar
                     </Button>
                   </form>
                 </td>
-                <td className={td}>{formatMonto(cuenta.saldoInicial)}</td>
                 <td className={td}>{formatMonto(cuenta.saldoActual)}</td>
                 <td className={td}>{formatMonto(cuenta.saldoComprometido)}</td>
                 <td className={td}>{formatMonto(cuenta.saldoDisponible)}</td>

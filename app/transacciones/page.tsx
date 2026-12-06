@@ -41,8 +41,6 @@ export default async function TransaccionesPage(props: PageProps<"/transacciones
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold text-slate-900">Transacciones</h1>
-
       <Card>
         <CardTitle>Nueva transacción</CardTitle>
         <TransaccionForm
@@ -123,6 +121,7 @@ export default async function TransaccionesPage(props: PageProps<"/transacciones
             </summary>
             <div className="border-t border-slate-100 p-4">
               <TransaccionForm
+                key={t.updatedAt.getTime()}
                 action={actualizarTransaccionAction}
                 categorias={categorias}
                 cuentas={cuentas}

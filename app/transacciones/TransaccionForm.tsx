@@ -55,7 +55,7 @@ export function TransaccionForm({
       </FieldWrap>
 
       <FieldWrap label="Estado">
-        <Select name="estado" defaultValue={valores?.estado ?? "PROGRAMADO"}>
+        <Select name="estado" defaultValue={valores?.estado ?? "EJECUTADO"}>
           {ESTADOS_REGISTRO.map((e) => (
             <option key={e.value} value={e.value}>
               {e.label}

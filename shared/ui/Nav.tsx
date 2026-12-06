@@ -3,15 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+// Lo esencial (Dashboard, Transacciones, Cuentas, Presupuestos) vive en el
+// menú inferior fijo (BottomNav); aquí va el resto.
 const ENLACES = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/transacciones", label: "Transacciones" },
-  { href: "/presupuestos", label: "Presupuestos" },
   { href: "/metas", label: "Metas" },
   { href: "/deudas", label: "Deudas" },
-  { href: "/configuracion/cuentas", label: "Cuentas" },
   { href: "/configuracion/categorias", label: "Categorías" },
-  { href: "/configuracion/recurrentes", label: "Recurrentes" },
   { href: "/configuracion/datos", label: "Datos" },
 ];
 

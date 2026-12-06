@@ -22,10 +22,10 @@ export default async function RecurrentesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold text-slate-900">Gastos recurrentes</h1>
       <p className="text-sm text-slate-500">
-        Cada plantilla genera automáticamente un registro «Programado» el día indicado de cada mes,
-        la próxima vez que abras el Dashboard o Transacciones.
+        Programa aquí los gastos o ingresos que se repiten cada mes (alquiler, sueldo, suscripciones).
+        Cada plantilla genera automáticamente un registro «Programado» el día indicado, la próxima
+        vez que abras el Dashboard o Transacciones — no necesitas registrarla a mano cada vez.
       </p>
 
       <Card className="max-w-2xl">

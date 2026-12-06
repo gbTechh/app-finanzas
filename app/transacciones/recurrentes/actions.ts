@@ -16,10 +16,10 @@ export async function crearPlantillaAction(formData: FormData) {
     diaDelMes: Number(formData.get("diaDelMes") ?? 1),
     fechaInicio: fechaDeInput(formData.get("fechaInicio")),
   });
-  revalidatePath("/configuracion/recurrentes");
+  revalidatePath("/transacciones/recurrentes");
 }
 
 export async function alternarPlantillaAction(id: string, activo: boolean) {
   await actualizarPlantilla(container.plantillas, id, { activo });
-  revalidatePath("/configuracion/recurrentes");
+  revalidatePath("/transacciones/recurrentes");
 }
