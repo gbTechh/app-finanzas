@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { container } from "@/infrastructure/container";
 import {
-  actualizarTransaccion,
+  actualizarTransaccionConFondeo,
   crearTransaccionConFondeo,
   eliminarTransaccion,
 } from "@/features/transacciones/useCases";
@@ -45,9 +45,16 @@ export async function crearTransaccionAction(formData: FormData) {
 
 export async function actualizarTransaccionAction(formData: FormData) {
   const id = String(formData.get("id"));
-  await actualizarTransaccion(container.transacciones, id, leerCamposTransaccion(formData));
+  const fondeoDesdeCuentaId = vacioANull(formData.get("fondeoDesdeCuentaId"));
+  await actualizarTransaccionConFondeo(
+    container.transacciones,
+    id,
+    leerCamposTransaccion(formData),
+    fondeoDesdeCuentaId,
+  );
   revalidatePath("/transacciones");
   revalidatePath("/dashboard");
+  revalidatePath("/configuracion/cuentas");
 }
 
 export async function eliminarTransaccionAction(id: string) {

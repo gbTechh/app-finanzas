@@ -108,18 +108,24 @@ export function TransaccionForm({
         </Select>
       </FieldWrap>
 
-      {!valores?.id ? (
-        <FieldWrap label="Transferir fondos automáticamente desde (opcional)">
-          <Select name="fondeoDesdeCuentaId" defaultValue="">
-            <option value="">— No, ya está en la cuenta de arriba —</option>
-            {cuentas.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nombre}
-              </option>
-            ))}
-          </Select>
-        </FieldWrap>
-      ) : null}
+      <FieldWrap
+        label={
+          valores?.id
+            ? "Generar transferencia de fondeo desde (opcional)"
+            : "Transferir fondos automáticamente desde (opcional)"
+        }
+      >
+        <Select name="fondeoDesdeCuentaId" defaultValue="">
+          <option value="">
+            {valores?.id ? "— No generar ninguna —" : "— No, ya está en la cuenta de arriba —"}
+          </option>
+          {cuentas.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nombre}
+            </option>
+          ))}
+        </Select>
+      </FieldWrap>
 
       <FieldWrap label="Deuda relacionada (pago)">
         <Select name="deudaId" defaultValue={valores?.deudaId ?? ""}>

@@ -18,7 +18,7 @@ const estilos: Record<string, string> = {
 export function Badge({ children, tono }: { children: ReactNode; tono?: string }) {
   const clases = (tono && estilos[tono]) ?? "bg-slate-100 text-slate-700";
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${clases}`}>
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${clases}`}>
       {children}
     </span>
   );

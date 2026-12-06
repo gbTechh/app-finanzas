@@ -1,12 +1,16 @@
 import { Account, AccountConSaldos, Transaction } from "../entities";
 import { TIPOS_SALIDA } from "../entities/enums";
 
+type EfectoInput = Pick<Transaction, "cuentaId" | "cuentaDestinoId" | "tipo" | "monto">;
+
 /**
  * Efecto neto (con signo) de una transacción sobre una cuenta específica.
  * `monto` en una transacción siempre es una magnitud positiva; la dirección
  * (suma o resta) depende del tipo y de si la cuenta es origen o destino.
+ * Exportada (no solo de uso interno) para que la UI pueda mostrar el mismo
+ * signo/color por transacción sin duplicar esta regla de negocio.
  */
-function efectoSobreCuenta(t: Transaction, cuentaId: string): number {
+export function efectoSobreCuenta(t: EfectoInput, cuentaId: string): number {
   if (t.cuentaId === cuentaId) {
     return TIPOS_SALIDA.includes(t.tipo) ? -t.monto : t.monto;
   }
