@@ -40,13 +40,13 @@ async function crearTransferenciaDeFondeo(
   datos: DatosFondeo,
   fondeoDesdeCuentaId: string,
 ): Promise<void> {
+  // Si la transacción YA es una transferencia, "Cuenta destino" ya cubre el
+  // movimiento entre cuentas: el fondeo sería redundante. En vez de romper el
+  // guardado completo con un error, simplemente se ignora el campo.
+  if (datos.tipo === "TRANSFERENCIA") return;
+
   if (fondeoDesdeCuentaId === datos.cuentaId) {
     throw new Error("La cuenta de origen del fondeo debe ser distinta de la cuenta del gasto.");
-  }
-  if (datos.tipo === "TRANSFERENCIA") {
-    throw new Error(
-      "No combines una transferencia con fondeo automático: usa solo el campo \"Cuenta destino\".",
-    );
   }
 
   await crearTransaccion(repo, {

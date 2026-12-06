@@ -125,6 +125,9 @@ export function TransaccionForm({
             </option>
           ))}
         </Select>
+        <p className="mt-1 text-[11px] text-slate-400">
+          No aplica si el tipo es Transferencia (ahí ya usas "Cuenta destino").
+        </p>
       </FieldWrap>
 
       <FieldWrap label="Deuda relacionada (pago)">
