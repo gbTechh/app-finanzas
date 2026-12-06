@@ -1,10 +1,9 @@
 import { readFile } from "fs/promises";
-import path from "path";
 import { NextResponse } from "next/server";
+import { rutaArchivoDb } from "@/shared/dbPath";
 
 export async function GET() {
-  const rutaDb = path.join(process.cwd(), "prisma", "dev.db");
-  const bytes = await readFile(rutaDb);
+  const bytes = await readFile(rutaArchivoDb());
   const fecha = new Date().toISOString().slice(0, 10);
 
   return new NextResponse(bytes, {
