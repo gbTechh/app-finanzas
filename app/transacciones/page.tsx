@@ -43,6 +43,11 @@ export default async function TransaccionesPage(props: PageProps<"/transacciones
     <div className="flex flex-col gap-6">
       <Card>
         <CardTitle>Nueva transacción</CardTitle>
+        <p className="mb-3 text-xs text-slate-500">
+          ¿El dinero para este gasto está en otra cuenta? Usa &quot;Transferir fondos
+          automáticamente desde&quot; y se registra la transferencia y el gasto juntos, en un solo
+          paso.
+        </p>
         <TransaccionForm
           action={crearTransaccionAction}
           categorias={categorias}

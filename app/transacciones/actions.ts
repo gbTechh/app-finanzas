@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { container } from "@/infrastructure/container";
 import {
   actualizarTransaccion,
-  crearTransaccion,
+  crearTransaccionConFondeo,
   eliminarTransaccion,
 } from "@/features/transacciones/useCases";
 import { CrearTransaccionInput } from "@/features/transacciones/dto";
@@ -32,9 +32,15 @@ function leerCamposTransaccion(formData: FormData) {
 }
 
 export async function crearTransaccionAction(formData: FormData) {
-  await crearTransaccion(container.transacciones, leerCamposTransaccion(formData));
+  const fondeoDesdeCuentaId = vacioANull(formData.get("fondeoDesdeCuentaId"));
+  await crearTransaccionConFondeo(
+    container.transacciones,
+    leerCamposTransaccion(formData),
+    fondeoDesdeCuentaId,
+  );
   revalidatePath("/transacciones");
   revalidatePath("/dashboard");
+  revalidatePath("/configuracion/cuentas");
 }
 
 export async function actualizarTransaccionAction(formData: FormData) {
