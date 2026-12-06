@@ -21,11 +21,19 @@ const TEXTO_MUTED = "#898781";
 
 const tickStyle = { fill: TEXTO_MUTED, fontSize: 12 };
 
-export function GastoPorCategoriaChart({ datos }: { datos: PuntoGastoCategoria[] }) {
+function PorCategoriaChart({
+  datos,
+  color,
+  mensajeVacio,
+}: {
+  datos: PuntoGastoCategoria[];
+  color: string;
+  mensajeVacio: string;
+}) {
   const ordenado = [...datos].sort((a, b) => b.monto - a.monto);
 
   if (ordenado.length === 0) {
-    return <p className="text-sm text-slate-400">Sin gastos ejecutados este mes todavía.</p>;
+    return <p className="text-sm text-slate-400">{mensajeVacio}</p>;
   }
 
   return (
@@ -45,9 +53,29 @@ export function GastoPorCategoriaChart({ datos }: { datos: PuntoGastoCategoria[]
           formatter={(value) => formatMonto(Number(value))}
           contentStyle={{ fontSize: 12, borderRadius: 8, borderColor: GRID }}
         />
-        <Bar dataKey="monto" fill={AZUL} radius={[0, 4, 4, 0]} barSize={20} />
+        <Bar dataKey="monto" fill={color} radius={[0, 4, 4, 0]} barSize={20} />
       </BarChart>
     </ResponsiveContainer>
+  );
+}
+
+export function GastoPorCategoriaChart({ datos }: { datos: PuntoGastoCategoria[] }) {
+  return (
+    <PorCategoriaChart
+      datos={datos}
+      color={AZUL}
+      mensajeVacio="Sin gastos ejecutados este mes todavía."
+    />
+  );
+}
+
+export function IngresoPorCategoriaChart({ datos }: { datos: PuntoGastoCategoria[] }) {
+  return (
+    <PorCategoriaChart
+      datos={datos}
+      color={NARANJA}
+      mensajeVacio="Sin ingresos ejecutados este mes todavía."
+    />
   );
 }
 

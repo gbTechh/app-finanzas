@@ -1,5 +1,6 @@
 import { addMonths, startOfMonth } from "date-fns";
 import {
+  AccountConSaldos,
   IAccountRepository,
   IBudgetRepository,
   ICategoryRepository,
@@ -27,7 +28,9 @@ export interface PuntoMensual {
 export interface ResumenDashboard {
   saldoTotal: number;
   comprometidoTotal: number;
+  cuentas: AccountConSaldos[];
   gastoPorCategoria: PuntoGastoCategoria[];
+  ingresoPorCategoria: PuntoGastoCategoria[];
   ingresosVsGastos: PuntoMensual[];
   presupuestoDelMes: Awaited<ReturnType<typeof obtenerPresupuestoDelMes>>;
   metasActivas: number;
@@ -67,6 +70,7 @@ export async function obtenerResumenDashboard(repos: {
 
   const categoriaPorId = new Map(categorias.map((c) => [c.id, c.nombre]));
   const gastoPorCategoriaMap = new Map<string, number>();
+  const ingresoPorCategoriaMap = new Map<string, number>();
   const porMes = new Map<string, PuntoMensual>();
 
   for (let i = 0; i < 6; i++) {
@@ -82,16 +86,26 @@ export async function obtenerResumenDashboard(repos: {
       if ((TIPOS_GASTO as readonly string[]).includes(t.tipo)) punto.gastos += t.monto;
     }
 
-    if (periodo === periodoActual() && (TIPOS_GASTO as readonly string[]).includes(t.tipo)) {
+    if (periodo === periodoActual()) {
       const nombre = categoriaPorId.get(t.categoriaId) ?? "—";
-      gastoPorCategoriaMap.set(nombre, (gastoPorCategoriaMap.get(nombre) ?? 0) + t.monto);
+      if ((TIPOS_GASTO as readonly string[]).includes(t.tipo)) {
+        gastoPorCategoriaMap.set(nombre, (gastoPorCategoriaMap.get(nombre) ?? 0) + t.monto);
+      }
+      if (t.tipo === "INGRESO") {
+        ingresoPorCategoriaMap.set(nombre, (ingresoPorCategoriaMap.get(nombre) ?? 0) + t.monto);
+      }
     }
   }
 
   return {
     saldoTotal,
     comprometidoTotal,
+    cuentas: cuentasConSaldo,
     gastoPorCategoria: Array.from(gastoPorCategoriaMap, ([categoria, monto]) => ({
+      categoria,
+      monto,
+    })),
+    ingresoPorCategoria: Array.from(ingresoPorCategoriaMap, ([categoria, monto]) => ({
       categoria,
       monto,
     })),
