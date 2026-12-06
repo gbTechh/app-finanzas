@@ -39,17 +39,17 @@ async function crearTransferenciaDeFondeo(
   repo: ITransactionRepository,
   datos: DatosFondeo,
   fondeoDesdeCuentaId: string,
-): Promise<void> {
+): Promise<Transaction | null> {
   // Si la transacción YA es una transferencia, "Cuenta destino" ya cubre el
   // movimiento entre cuentas: el fondeo sería redundante. En vez de romper el
   // guardado completo con un error, simplemente se ignora el campo.
-  if (datos.tipo === "TRANSFERENCIA") return;
+  if (datos.tipo === "TRANSFERENCIA") return null;
 
   if (fondeoDesdeCuentaId === datos.cuentaId) {
     throw new Error("La cuenta de origen del fondeo debe ser distinta de la cuenta del gasto.");
   }
 
-  await crearTransaccion(repo, {
+  return crearTransaccion(repo, {
     concepto: `Transferencia para: ${datos.concepto}`,
     categoriaId: datos.categoriaId,
     tipo: "TRANSFERENCIA",
@@ -71,11 +71,13 @@ export async function crearTransaccionConFondeo(
   input: CrearTransaccionInput,
   fondeoDesdeCuentaId?: string | null,
 ): Promise<Transaction> {
+  let fondeoId: string | null = null;
   if (fondeoDesdeCuentaId) {
-    await crearTransferenciaDeFondeo(repo, input, fondeoDesdeCuentaId);
+    const transferencia = await crearTransferenciaDeFondeo(repo, input, fondeoDesdeCuentaId);
+    fondeoId = transferencia?.id ?? null;
   }
 
-  return crearTransaccion(repo, input);
+  return crearTransaccion(repo, { ...input, fondeoId });
 }
 
 export async function actualizarTransaccion(
@@ -94,11 +96,13 @@ export async function actualizarTransaccionConFondeo(
   input: ActualizarTransaccionInput,
   fondeoDesdeCuentaId?: string | null,
 ): Promise<Transaction> {
+  let datosAActualizar = input;
+
   if (fondeoDesdeCuentaId) {
     if (!input.concepto || !input.categoriaId || !input.monto || !input.cuentaId || !input.estado || !input.fecha) {
       throw new Error("Faltan datos de la transacción para generar la transferencia de fondeo.");
     }
-    await crearTransferenciaDeFondeo(
+    const transferencia = await crearTransferenciaDeFondeo(
       repo,
       {
         concepto: input.concepto,
@@ -111,9 +115,12 @@ export async function actualizarTransaccionConFondeo(
       },
       fondeoDesdeCuentaId,
     );
+    if (transferencia) {
+      datosAActualizar = { ...input, fondeoId: transferencia.id };
+    }
   }
 
-  return actualizarTransaccion(repo, id, input);
+  return actualizarTransaccion(repo, id, datosAActualizar);
 }
 
 export async function eliminarTransaccion(
@@ -121,6 +128,13 @@ export async function eliminarTransaccion(
   id: string,
 ): Promise<Transaction> {
   return repo.remove(id);
+}
+
+export async function obtenerTransaccion(
+  repo: ITransactionRepository,
+  id: string,
+): Promise<Transaction | null> {
+  return repo.findById(id);
 }
 
 export async function listarTransacciones(
@@ -135,4 +149,22 @@ export async function obtenerHistorialTransaccion(
   transaccionId: string,
 ): Promise<TransactionHistoryEntry[]> {
   return repo.getHistorial(transaccionId);
+}
+
+export interface VinculoFondeo {
+  /** La transferencia que fondeó esta transacción (si se creó con "transferir fondos automáticamente"). */
+  fondeadaPor: Transaction | null;
+  /** Transacciones que esta transferencia fondeó (si esta transacción ES la transferencia). */
+  fondeaA: Transaction[];
+}
+
+export async function obtenerVinculoFondeo(
+  repo: ITransactionRepository,
+  transaccion: Transaction,
+): Promise<VinculoFondeo> {
+  const [fondeadaPor, fondeaA] = await Promise.all([
+    transaccion.fondeoId ? repo.findById(transaccion.fondeoId) : Promise.resolve(null),
+    repo.findFondeadasPor(transaccion.id),
+  ]);
+  return { fondeadaPor, fondeaA };
 }

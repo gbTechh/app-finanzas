@@ -13,6 +13,9 @@ export const crearTransaccionSchema = z
     fecha: z.coerce.date(),
     deudaId: z.string().min(1).optional().nullable(),
     metaId: z.string().min(1).optional().nullable(),
+    // No se expone en el formulario: lo fija el caso de uso cuando esta
+    // transacción se creó junto con una transferencia de fondeo.
+    fondeoId: z.string().min(1).optional().nullable(),
   })
   // La cuenta destino solo es relevante para una transferencia: en cualquier
   // otro tipo se ignora, así el formulario no choca si quedó con un valor
@@ -43,6 +46,7 @@ export const actualizarTransaccionSchema = z
     fecha: z.coerce.date().optional(),
     deudaId: z.string().min(1).optional().nullable(),
     metaId: z.string().min(1).optional().nullable(),
+    fondeoId: z.string().min(1).optional().nullable(),
   })
   // Igual que al crear: si el tipo que se está guardando no es transferencia,
   // la cuenta destino no aplica y se descarta en vez de validarse contra ella.

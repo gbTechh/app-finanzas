@@ -50,6 +50,7 @@ export function toTransaction(row: PrismaTransaction): Transaction {
     deudaId: row.deudaId,
     metaId: row.metaId,
     templateId: row.templateId,
+    fondeoId: row.fondeoId,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };

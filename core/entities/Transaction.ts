@@ -14,6 +14,8 @@ export interface Transaction {
   deudaId: string | null;
   metaId: string | null;
   templateId: string | null;
+  /** Si esta transacción se creó con "transferir fondos automáticamente", la transferencia que la fondeó. */
+  fondeoId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

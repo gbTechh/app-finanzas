@@ -92,6 +92,12 @@ model Transaction {
   templateId String?
   template   RecurringTemplate? @relation(fields: [templateId], references: [id])
 
+  // Si esta transacción se creó con "transferir fondos automáticamente",
+  // apunta a la transferencia que la fondeó (ver features/transacciones).
+  fondeoId               String?
+  fondeo                 Transaction?  @relation("FondeoDeTransaccion", fields: [fondeoId], references: [id], onDelete: SetNull)
+  transaccionesFondeadas Transaction[] @relation("FondeoDeTransaccion")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

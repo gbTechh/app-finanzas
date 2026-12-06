@@ -19,6 +19,7 @@ export interface TransactionInput {
   deudaId?: string | null;
   metaId?: string | null;
   templateId?: string | null;
+  fondeoId?: string | null;
 }
 
 export interface ITransactionRepository {
@@ -37,5 +38,7 @@ export interface ITransactionRepository {
   findByMeta(metaId: string): Promise<Transaction[]>;
   findByDeuda(deudaId: string): Promise<Transaction[]>;
   findByTemplateEnPeriodo(templateId: string, periodo: string): Promise<Transaction | null>;
+  /** Transacciones que fueron fondeadas por la transferencia con este id (el lado inverso de `fondeoId`). */
+  findFondeadasPor(transferenciaId: string): Promise<Transaction[]>;
   getHistorial(transaccionId: string): Promise<TransactionHistoryEntry[]>;
 }

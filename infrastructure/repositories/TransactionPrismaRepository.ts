@@ -114,6 +114,11 @@ export class TransactionPrismaRepository implements ITransactionRepository {
     return row ? toTransaction(row) : null;
   }
 
+  async findFondeadasPor(transferenciaId: string): Promise<Transaction[]> {
+    const rows = await prisma.transaction.findMany({ where: { fondeoId: transferenciaId } });
+    return rows.map(toTransaction);
+  }
+
   async getHistorial(transaccionId: string): Promise<TransactionHistoryEntry[]> {
     const rows = await prisma.transactionHistory.findMany({
       where: { transaccionId },
